@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动作调试</title>
+<style>html,body{margin:0;background:#11151b;color:#ccc;font:13px sans-serif}#st{position:relative;width:100vw;height:100vh}#st canvas{display:block;width:100%;height:100%}#info{position:absolute;left:8px;top:6px;z-index:2}</style></head>
+<body><div id="st"><canvas></canvas></div><div id="info"></div>
+<script src="../assets/vendor/three.min.js"></script>
+<script type="module">
+// 用法：dev/move.html?id=lat-pulldown&t=0.5&view=side
+// 控制台：__dev.pose(a)、__dev.view(yaw,pitch,radius)、__dev.look(x,y,z, 目标关节名)
+import * as E from '../assets/js/engine.js';
+import { BY_ID } from '../assets/js/data/meta.js';
+const q = new URLSearchParams(location.search), id = q.get('id') || 'lat-pulldown', meta = BY_ID[id];
+const mod = (await import(`../assets/js/moves/${id}.js`)).default;
+const stage = E.createStage(document.getElementById('st'), mod.view);
+const data = await E.loadBodyData('../assets/models/female.json');
+const fig = E.createFigure(stage.scene, data, { main: meta.main, aux: meta.aux });
+const update = mod.build({ scene: stage.scene, fig, E });
+update(0);
+let a = +(q.get('a') ?? q.get('t') ?? 0);
+const vw = q.get('view'); if (vw && mod.views?.[vw]) stage.setView({ yaw: mod.views[vw][0], pitch: mod.views[vw][1] });
+update(a); stage.render();
+document.getElementById('info').textContent = `${meta.n} a=${a}`;
+window.__dev = {
+  fig, stage, pose(x, opt) { a = x; update(x, opt); stage.render(); document.getElementById('info').textContent = `${meta.n} a=${x}`; },
+  view(yaw, pitch, radius, target) { stage.setView({ yaw, pitch, radius, target }); stage.render(); },
+  look(dx, dy, dz, joint) { const p = fig.P(joint); stage.camera.position.set(p.x + dx, p.y + dy, p.z + dz); stage.camera.lookAt(p); stage.render(); },
+  ready: true,
+};
+(function loop() { requestAnimationFrame(loop); stage.render(); })();
+</script></body></html>
