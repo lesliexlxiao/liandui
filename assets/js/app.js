@@ -174,7 +174,8 @@ function planHTML(done) {
   return `<section class="sec" id="plan"><div class="sec-h"><h2>${PLAN.title} <span class="muted mono" style="font-size:14px;font-weight:500">${PLAN.range}</span></h2><span class="muted" style="font-size:13px">已完成 <b class="mono" id="pdone" style="color:var(--gold)">${done.size}</b> / ${all}</span></div>
   <p class="muted" style="font-size:13.5px">${PLAN.note}</p>
   <div class="pdays">${PLAN.days.map((d) => `<div class="pday g-${d.group}"><header><b>${d.label}</b><span class="muted mono">${md(d.date)}</span><span class="gchip g-${d.group}">${d.name}</span></header>
-    <ul>${d.items.map(([id, tgt, last]) => { const k = d.date + '/' + id; return `<li><label class="pchk"><input type="checkbox" data-k="${k}" ${done.has(k) ? 'checked' : ''}><span class="pbox" aria-hidden="true"></span></label><div><a href="#/exercise/${id}">${BY_ID[id].n}</a><span class="ptg mono">${tgt}</span><small>上次：${last}</small></div></li>`; }).join('')}</ul></div>`).join('')}</div>
+    <ul>${d.items.map(([id, tgt, last, rest]) => { const k = d.date + '/' + id; return `<li><label class="pchk"><input type="checkbox" data-k="${k}" ${done.has(k) ? 'checked' : ''}><span class="pbox" aria-hidden="true"></span></label><div><a href="#/exercise/${id}">${BY_ID[id].n}</a><span class="ptg mono">${tgt}</span>${rest ? `<span class="prest">组间休息 ${rest}</span>` : ''}<small>上次：${last}</small></div></li>`; }).join('')}</ul>
+    ${PLAN.between ? `<p class="pbetween">${PLAN.between}</p>` : ''}</div>`).join('')}</div>
   <p class="muted" style="font-size:13px">${PLAN.rest}。勾选记录只保存在这台设备的浏览器里。</p></section>`;
 }
 function me(tab = 'plan', day) {
