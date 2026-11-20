@@ -13,7 +13,7 @@ const q = new URLSearchParams(location.search), id = q.get('id') || 'lat-pulldow
 const mod = (await import(`../assets/js/moves/${id}.js`)).default;
 const stage = E.createStage(document.getElementById('st'), mod.view);
 const data = await E.loadBodyData('../assets/models/female.json');
-const fig = E.createFigure(stage.scene, data, { main: meta.main, aux: meta.aux });
+const fig = E.createFigure(stage.scene, data, { main: q.get('main')?.split(',') || meta.main, aux: q.get('main') ? [] : meta.aux });
 const update = mod.build({ scene: stage.scene, fig, E });
 update(0);
 let a = +(q.get('a') ?? q.get('t') ?? 0);

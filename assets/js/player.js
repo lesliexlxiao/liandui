@@ -47,7 +47,7 @@ export async function mountPlayer(el, ex, narration) {
   const audio = new Audio(); audio.preload = 'none';
   let narr = false, meta = null, seg = -1;
   // 卧推类讲解从顶端开始（先下放、再推起），而动画 a=0 是底端，所以反过来对应
-  const INVERT = new Set(['push-up', 'smith-bench-press', 'incline-db-press', 'incline-db-fly']).has(ex.id);
+  const INVERT = new Set(['push-up', 'smith-bench-press', 'incline-db-press', 'incline-db-fly', 'db-bench-press', 'barbell-bench-press']).has(ex.id);
   const MODE_A = INVERT ? { prep: () => 1, scap: () => 1, con: (k) => 1 - k, hold: () => 0, ecc: (k) => k } : { prep: () => 0, scap: () => 0, con: (k) => k, hold: () => 1, ecc: (k) => 1 - k };
   const MODE_L = INVERT ? { prep: 2, scap: 2, con: 3, hold: -2, ecc: 1, loop: -1 } : { prep: 0, scap: 1, con: 1, hold: 2, ecc: 3, loop: -1 };
   const syncVoice = () => { const on = narr && !audio.paused; voiceBtn.textContent = on ? '停止讲解' : audio.currentTime > 0 && !audio.ended ? '继续讲解' : '语音讲解'; voiceBtn.setAttribute('aria-pressed', String(on)); };

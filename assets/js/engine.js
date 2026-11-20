@@ -148,6 +148,8 @@ function armT(x, y, z, side, a, b) { // 点在左右臂某段上的投影参数�
   const off = P.clone().sub(A.clone().addScaledVector(d, t)); return { t, off, len: off.length() };
 }
 const UA = [[0.154, 0.444, 0.021], [0.310, 0.272, 0.025]];
+// 大腿、小腿轴线（髋→膝、膝→踝），用于腘绳肌、小腿后侧
+const UL = [[0.098, -0.04, 0.028], [0.1337, -0.3725, 0.0479]], LL = [[0.1337, -0.3725, 0.0479], [0.1634, -0.75, 0.030]];
 export const MUSCLES = {
   lats: (x, y, z, ax) => { const u = y - 0.14; return smooth(0.045, -0.005, z) * smooth(0.14, 0.17, y) * (1 - smooth(0.41, 0.44, y)) * smooth(0.012 + 0.15 * u, 0.03 + 0.15 * u, ax) * (1 - smooth(0.085 + 0.26 * u, 0.105 + 0.26 * u, ax)); },
   upperback: (x, y, z, ax) => smooth(0.045, -0.005, z) * smooth(0.33, 0.36, y) * (1 - smooth(0.5, 0.53, y)) * smooth(0.006, 0.018, ax) * (1 - smooth(0.1, 0.125, ax)),
@@ -156,13 +158,18 @@ export const MUSCLES = {
   'delt-front': (x, y, z, ax) => { const d = Math.hypot(ax - 0.165, y - 0.43, z - 0.035); return (1 - smooth(0.05, 0.065, d)) * smooth(0.0, 0.03, z) * smooth(0.12, 0.14, ax); },
   'delt-side': (x, y, z, ax) => { const d = Math.hypot(ax - 0.175, y - 0.43, z - 0.01); return (1 - smooth(0.05, 0.065, d)) * smooth(0.15, 0.17, ax); },
   'delt-rear': (x, y, z, ax) => { const d = Math.hypot(ax - 0.165, y - 0.43, z + 0.02); return (1 - smooth(0.05, 0.065, d)) * smooth(0.0, -0.03, z) * smooth(0.12, 0.14, ax); },
-  biceps: (x, y, z) => { const s = x >= 0 ? 1 : -1, r = armT(x, y, z, s, ...UA); return smooth(0.2, 0.3, r.t) * (1 - smooth(0.82, 0.92, r.t)) * smooth(0.0, 0.02, r.off.z); },
-  triceps: (x, y, z) => { const s = x >= 0 ? 1 : -1, r = armT(x, y, z, s, ...UA); return smooth(0.15, 0.25, r.t) * (1 - smooth(0.85, 0.95, r.t)) * smooth(0.0, -0.02, r.off.z); },
+  biceps: (x, y, z) => { const s = x >= 0 ? 1 : -1, r = armT(x, y, z, s, ...UA); return smooth(0.2, 0.3, r.t) * (1 - smooth(0.82, 0.92, r.t)) * smooth(0.0, 0.02, r.off.z) * (1 - smooth(0.055, 0.075, r.len)); },
+  triceps: (x, y, z) => { const s = x >= 0 ? 1 : -1, r = armT(x, y, z, s, ...UA); return smooth(0.15, 0.25, r.t) * (1 - smooth(0.85, 0.95, r.t)) * smooth(0.0, -0.02, r.off.z) * (1 - smooth(0.055, 0.075, r.len)); },
   abs: (x, y, z, ax) => smooth(0.05, 0.08, z) * smooth(0.03, 0.06, y) * (1 - smooth(0.27, 0.3, y)) * (1 - smooth(0.075, 0.095, ax)),
   obliques: (x, y, z, ax) => smooth(0.0, 0.03, z) * smooth(0.05, 0.08, y) * (1 - smooth(0.24, 0.27, y)) * smooth(0.08, 0.1, ax) * (1 - smooth(0.13, 0.15, ax)),
   glutes: (x, y, z, ax) => smooth(-0.02, -0.045, z) * smooth(-0.16, -0.13, y) * (1 - smooth(0.0, 0.03, y)) * smooth(0.01, 0.025, ax) * (1 - smooth(0.13, 0.15, ax)),
   quads: (x, y, z, ax) => smooth(0.0, 0.04, z) * smooth(-0.36, -0.32, y) * (1 - smooth(-0.1, -0.06, y)) * smooth(0.03, 0.05, ax),
   'hip-flexors': (x, y, z, ax) => smooth(0.02, 0.05, z) * smooth(-0.12, -0.08, y) * (1 - smooth(-0.02, 0.01, y)) * smooth(0.04, 0.06, ax) * (1 - smooth(0.12, 0.14, ax)),
+  hamstrings: (x, y, z) => { const s = x >= 0 ? 1 : -1, r = armT(x, y, z, s, ...UL); return smooth(0.3, 0.42, r.t) * (1 - smooth(0.88, 0.97, r.t)) * smooth(-0.005, -0.025, r.off.z); },
+  calves: (x, y, z) => { const s = x >= 0 ? 1 : -1, r = armT(x, y, z, s, ...LL); return smooth(0.05, 0.15, r.t) * (1 - smooth(0.55, 0.68, r.t)) * smooth(0.0, -0.02, r.off.z); },
+  adductors: (x, y, z) => { const s = x >= 0 ? 1 : -1, r = armT(x, y, z, s, ...UL); return smooth(0.08, 0.2, r.t) * (1 - smooth(0.65, 0.78, r.t)) * smooth(-0.01, -0.03, r.off.x * s); },
+  abductors: (x, y, z, ax) => smooth(0.105, 0.13, ax) * smooth(-0.11, -0.08, y) * (1 - smooth(0.02, 0.05, y)) * smooth(0.04, 0.0, z),
+  rotator: (x, y, z, ax) => smooth(0.0, -0.04, z) * smooth(0.32, 0.35, y) * (1 - smooth(0.42, 0.44, y)) * smooth(0.05, 0.07, ax) * (1 - smooth(0.12, 0.14, ax)),
   forearms: (x, y, z) => { const s = x >= 0 ? 1 : -1, r = armT(x, y, z, s, [0.31, 0.272, 0.025], [0.42, 0.152, 0.159]); return smooth(0.05, 0.15, r.t) * (1 - smooth(0.85, 0.95, r.t)) * (1 - smooth(0.05, 0.07, r.len)); },
 };
 

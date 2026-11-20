@@ -1,10 +1,10 @@
-// 动作基础信息。肌肉键名见 engine.js 的 MUSCLES；group：chest/back/shoulder/core
+// 动作基础信息。肌肉键名见 engine.js 的 MUSCLES；group：chest/back/shoulder/arms/legs/core；uni：单侧动作，左右分开记
 export const MUSCLE_NAMES = {
   chest: '胸大肌', 'delt-front': '三角肌前束', 'delt-side': '三角肌中束', 'delt-rear': '三角肌后束', biceps: '肱二头肌', triceps: '肱三头肌',
   forearms: '前臂', lats: '背阔肌', upperback: '斜方肌 / 菱形肌', lowerback: '竖脊肌', abs: '腹直肌', obliques: '腹斜肌', glutes: '臀肌',
-  quads: '股四头肌', 'hip-flexors': '髋屈肌', hamstrings: '腘绳肌', calves: '小腿',
+  quads: '股四头肌', 'hip-flexors': '髋屈肌', hamstrings: '腘绳肌', calves: '小腿', rotator: '肩袖（冈下肌、小圆肌）', adductors: '大腿内收肌', abductors: '臀中肌（髋外展肌）',
 };
-export const GROUPS = { chest: '胸部', back: '背部', shoulder: '肩部', core: '核心' };
+export const GROUPS = { chest: '胸部', back: '背部', shoulder: '肩部', arms: '手臂', legs: '腿臀', core: '核心' };
 export const EXERCISES = [
   { id: 'push-up', n: '俯卧撑', en: 'Push-up', group: 'chest', eq: '自重', lv: '入门', main: ['chest'], aux: ['triceps', 'delt-front', 'abs'] },
   { id: 'smith-bench-press', n: '史密斯卧推', en: 'Smith Machine Bench Press', group: 'chest', eq: '器械', lv: '入门', main: ['chest'], aux: ['triceps', 'delt-front'] },
@@ -19,11 +19,40 @@ export const EXERCISES = [
   { id: 'lat-pulldown', n: '高位下拉', en: 'Lat Pulldown', group: 'back', eq: '器械', lv: '入门', main: ['lats'], aux: ['upperback', 'delt-rear', 'biceps'] },
   { id: 'seated-cable-row', n: '坐姿绳索划船', en: 'Seated Cable Row', group: 'back', eq: '器械', lv: '入门', main: ['upperback', 'lats'], aux: ['delt-rear', 'biceps'] },
   { id: 'straight-arm-pulldown', n: '直臂下压', en: 'Straight-arm Pulldown', group: 'back', eq: '器械', lv: '入门', main: ['lats'], aux: ['triceps', 'abs'] },
-  { id: 'one-arm-db-row', n: '单臂哑铃划船', en: 'One-arm Dumbbell Row', group: 'back', eq: '哑铃', lv: '入门', main: ['lats', 'upperback'], aux: ['delt-rear', 'biceps'] },
+  { id: 'one-arm-db-row', n: '单臂哑铃划船', en: 'One-arm Dumbbell Row', group: 'back', eq: '哑铃', lv: '入门', uni: true, main: ['lats', 'upperback'], aux: ['delt-rear', 'biceps'] },
   { id: 'plank', n: '平板支撑', en: 'Plank', group: 'core', eq: '自重', lv: '入门', main: ['abs'], aux: ['obliques', 'glutes', 'delt-front'] },
   { id: 'crunch', n: '卷腹', en: 'Crunch', group: 'core', eq: '自重', lv: '入门', main: ['abs'], aux: ['obliques'] },
   { id: 'lying-leg-raise', n: '仰卧抬腿', en: 'Lying Leg Raise', group: 'core', eq: '自重', lv: '入门', main: ['abs', 'hip-flexors'], aux: ['obliques'] },
   { id: 'ab-wheel', n: '跪姿腹肌轮', en: 'Kneeling Ab Wheel Rollout', group: 'core', eq: '自重', lv: '进阶', main: ['abs'], aux: ['lats', 'obliques'] },
   { id: 'hanging-knee-raise', n: '悬垂举腿', en: 'Hanging Knee Raise', group: 'core', eq: '自重', lv: '进阶', main: ['abs', 'hip-flexors'], aux: ['forearms', 'lats'] },
+  // —— v2 新增 ——
+  { id: 'db-floor-press', n: '哑铃地板卧推', en: 'Dumbbell Floor Press', group: 'chest', eq: '哑铃', lv: '入门', main: ['chest'], aux: ['triceps', 'delt-front'] },
+  { id: 'db-shoulder-press', n: '坐姿哑铃推肩', en: 'Seated Dumbbell Shoulder Press', group: 'shoulder', eq: '哑铃', lv: '入门', main: ['delt-front', 'delt-side'], aux: ['triceps', 'upperback'] },
+  { id: 'single-arm-lateral-raise', n: '单侧哑铃侧平举', en: 'Single-arm Lateral Raise', group: 'shoulder', eq: '哑铃', lv: '入门', uni: true, main: ['delt-side'], aux: ['upperback', 'obliques'] },
+  { id: 'reverse-pec-deck', n: '反向蝴蝶机', en: 'Reverse Pec Deck', group: 'shoulder', eq: '器械', lv: '入门', main: ['delt-rear'], aux: ['upperback'] },
+  { id: 'side-lying-external-rotation', n: '侧卧哑铃外旋', en: 'Side-lying External Rotation', group: 'shoulder', eq: '哑铃', lv: '入门', uni: true, main: ['rotator'], aux: ['delt-rear'] },
+  { id: 'cuban-rotation', n: '招财猫（哑铃外旋）', en: 'Cuban Rotation', group: 'shoulder', eq: '哑铃', lv: '入门', main: ['rotator'], aux: ['delt-rear', 'upperback'] },
+  { id: 'band-assisted-pull-up', n: '弹力带辅助引体向上', en: 'Band-assisted Pull-up', group: 'back', eq: '弹力带', lv: '入门', main: ['lats'], aux: ['biceps', 'upperback', 'delt-rear'] },
+  { id: 'superman', n: '超人式', en: 'Superman', group: 'back', eq: '自重', lv: '入门', main: ['lowerback'], aux: ['glutes', 'upperback', 'hamstrings'] },
+  { id: 'goblet-squat', n: '高脚杯深蹲', en: 'Goblet Squat', group: 'legs', eq: '哑铃', lv: '入门', main: ['quads', 'glutes'], aux: ['hamstrings', 'abs', 'lowerback'] },
+  { id: 'bodyweight-squat', n: '自重深蹲', en: 'Bodyweight Squat', group: 'legs', eq: '自重', lv: '入门', main: ['quads', 'glutes'], aux: ['hamstrings', 'abs'] },
+  { id: 'split-squat', n: '分腿蹲', en: 'Split Squat', group: 'legs', eq: '自重', lv: '入门', uni: true, main: ['quads', 'glutes'], aux: ['hamstrings', 'abs'] },
+  { id: 'glute-bridge', n: '臀桥', en: 'Glute Bridge', group: 'legs', eq: '自重', lv: '入门', main: ['glutes'], aux: ['hamstrings', 'abs'] },
+  { id: 'db-romanian-deadlift', n: '哑铃罗马尼亚硬拉', en: 'Dumbbell Romanian Deadlift', group: 'legs', eq: '哑铃', lv: '入门', main: ['hamstrings', 'glutes'], aux: ['lowerback', 'forearms'] },
+  { id: 'leg-press', n: '腿举', en: 'Leg Press', group: 'legs', eq: '器械', lv: '入门', main: ['quads', 'glutes'], aux: ['hamstrings'] },
+  { id: 'incline-push-up', n: '上斜俯卧撑', en: 'Incline Push-up', group: 'chest', eq: '自重', lv: '入门', main: ['chest'], aux: ['triceps', 'delt-front', 'abs'] },
+  { id: 'db-bench-press', n: '平板哑铃卧推', en: 'Dumbbell Bench Press', group: 'chest', eq: '哑铃', lv: '入门', main: ['chest'], aux: ['triceps', 'delt-front'] },
+  { id: 'barbell-bench-press', n: '杠铃卧推', en: 'Barbell Bench Press', group: 'chest', eq: '杠铃', lv: '进阶', main: ['chest'], aux: ['triceps', 'delt-front'] },
+  { id: 'barbell-overhead-press', n: '站姿杠铃推肩', en: 'Barbell Overhead Press', group: 'shoulder', eq: '杠铃', lv: '进阶', main: ['delt-front', 'delt-side'], aux: ['triceps', 'upperback', 'abs'] },
+  { id: 'reverse-grip-lat-pulldown', n: '反手高位下拉', en: 'Reverse-grip Lat Pulldown', group: 'back', eq: '器械', lv: '入门', main: ['lats'], aux: ['biceps', 'upperback', 'delt-rear'] },
+  { id: 'wide-grip-cable-row', n: '宽握坐姿划船', en: 'Wide-grip Seated Cable Row', group: 'back', eq: '器械', lv: '入门', main: ['upperback', 'delt-rear'], aux: ['lats', 'biceps'] },
+  { id: 'triceps-pushdown', n: '绳索直杆下压', en: 'Cable Triceps Pushdown (Straight Bar)', group: 'arms', eq: '器械', lv: '入门', main: ['triceps'], aux: ['forearms'] },
+  { id: 'barbell-hip-thrust', n: '杠铃臀推', en: 'Barbell Hip Thrust', group: 'legs', eq: '杠铃', lv: '入门', main: ['glutes'], aux: ['hamstrings', 'quads'] },
+  { id: 'bulgarian-split-squat', n: '保加利亚分腿蹲', en: 'Bulgarian Split Squat', group: 'legs', eq: '自重', lv: '进阶', uni: true, main: ['quads', 'glutes'], aux: ['hamstrings', 'abs'] },
+  { id: 'hack-squat', n: '哈克深蹲', en: 'Hack Squat', group: 'legs', eq: '器械', lv: '入门', main: ['quads', 'glutes'], aux: ['hamstrings'] },
+  { id: 'hip-abduction-machine', n: '坐姿髋外展', en: 'Seated Hip Abduction', group: 'legs', eq: '器械', lv: '入门', main: ['abductors'], aux: ['glutes'] },
+  { id: 'hip-adduction-machine', n: '坐姿髋内收', en: 'Seated Hip Adduction', group: 'legs', eq: '器械', lv: '入门', main: ['adductors'], aux: [] },
+  { id: 'pallof-press', n: 'Pallof 抗旋转推', en: 'Pallof Press', group: 'core', eq: '器械', lv: '入门', uni: true, main: ['obliques', 'abs'], aux: ['glutes'] },
+  { id: 'cable-woodchop', n: '绳索转体（伐木）', en: 'Cable Woodchop', group: 'core', eq: '器械', lv: '入门', uni: true, main: ['obliques'], aux: ['abs', 'delt-front'] },
 ];
 export const BY_ID = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
