@@ -1,10 +1,10 @@
-// 动作基础信息。肌肉键名见 engine.js 的 MUSCLES；group：chest/back/shoulder/arms/legs/core；uni：单侧动作，左右分开记
+// 动作基础信息。肌肉键名见 engine.js 的 MUSCLES；group：chest/back/shoulder/arms/legs/core/warmup/stretch；uni：单侧动作，左右分开记；log: 'sec' 表示按秒记（保持类）
 export const MUSCLE_NAMES = {
   chest: '胸大肌', 'delt-front': '三角肌前束', 'delt-side': '三角肌中束', 'delt-rear': '三角肌后束', biceps: '肱二头肌', triceps: '肱三头肌',
   forearms: '前臂', lats: '背阔肌', upperback: '斜方肌 / 菱形肌', lowerback: '竖脊肌', abs: '腹直肌', obliques: '腹斜肌', glutes: '臀肌',
   quads: '股四头肌', 'hip-flexors': '髋屈肌', hamstrings: '腘绳肌', calves: '小腿', rotator: '肩袖（冈下肌、小圆肌）', adductors: '大腿内收肌', abductors: '臀中肌（髋外展肌）',
 };
-export const GROUPS = { chest: '胸部', back: '背部', shoulder: '肩部', arms: '手臂', legs: '腿臀', core: '核心' };
+export const GROUPS = { chest: '胸部', back: '背部', shoulder: '肩部', arms: '手臂', legs: '腿臀', core: '核心', warmup: '动态热身', stretch: '静态拉伸' };
 export const EXERCISES = [
   { id: 'push-up', n: '俯卧撑', en: 'Push-up', group: 'chest', eq: '自重', lv: '入门', main: ['chest'], aux: ['triceps', 'delt-front', 'abs'] },
   { id: 'smith-bench-press', n: '史密斯卧推', en: 'Smith Machine Bench Press', group: 'chest', eq: '器械', lv: '入门', main: ['chest'], aux: ['triceps', 'delt-front'] },
@@ -54,5 +54,28 @@ export const EXERCISES = [
   { id: 'hip-adduction-machine', n: '坐姿髋内收', en: 'Seated Hip Adduction', group: 'legs', eq: '器械', lv: '入门', main: ['adductors'], aux: [] },
   { id: 'pallof-press', n: 'Pallof 抗旋转推', en: 'Pallof Press', group: 'core', eq: '器械', lv: '入门', uni: true, main: ['obliques', 'abs'], aux: ['glutes'] },
   { id: 'cable-woodchop', n: '绳索转体（伐木）', en: 'Cable Woodchop', group: 'core', eq: '器械', lv: '入门', uni: true, main: ['obliques'], aux: ['abs', 'delt-front'] },
+  // —— 攀岩前热身（动态）——
+  { id: 'arm-circles', n: '手臂绕环', en: 'Arm Circles', group: 'warmup', eq: '自重', lv: '入门', main: ['delt-front', 'delt-side'], aux: ['delt-rear', 'rotator'] },
+  { id: 'scapular-push-up', n: '肩胛俯卧撑', en: 'Scapular Push-up', group: 'warmup', eq: '自重', lv: '入门', main: ['upperback'], aux: ['chest', 'abs'] },
+  { id: 'band-pull-apart', n: '弹力带拉开', en: 'Band Pull-apart', group: 'warmup', eq: '弹力带', lv: '入门', main: ['delt-rear', 'upperback'], aux: ['rotator'] },
+  { id: 'scapular-pull-up', n: '肩胛引体', en: 'Scapular Pull-up', group: 'warmup', eq: '自重', lv: '入门', main: ['upperback', 'lats'], aux: ['forearms'] },
+  { id: 'thread-the-needle', n: '穿针式胸椎旋转', en: 'Thread the Needle', group: 'warmup', eq: '自重', lv: '入门', uni: true, main: ['upperback'], aux: ['obliques', 'delt-rear'] },
+  { id: 'wrist-finger-warmup', n: '手腕手指热身', en: 'Wrist & Finger Warm-up', group: 'warmup', eq: '自重', lv: '入门', main: ['forearms'], aux: [] },
+  { id: 'hip-circles', n: '站姿髋关节绕环', en: 'Standing Hip Circles', group: 'warmup', eq: '自重', lv: '入门', uni: true, main: ['glutes', 'hip-flexors'], aux: ['abductors', 'adductors'] },
+  { id: 'leg-swings', n: '腿部摆动', en: 'Leg Swings', group: 'warmup', eq: '自重', lv: '入门', uni: true, main: ['hip-flexors', 'hamstrings'], aux: ['glutes', 'adductors'] },
+  { id: 'worlds-greatest-stretch', n: '世界上最伟大拉伸', en: "World's Greatest Stretch", group: 'warmup', eq: '自重', lv: '入门', uni: true, main: ['hip-flexors', 'hamstrings', 'upperback'], aux: ['glutes', 'adductors'] },
+  // —— 攀岩后拉伸（静态，按秒记）——
+  { id: 'forearm-flexor-stretch', n: '前臂屈肌拉伸', en: 'Wrist Flexor Stretch', group: 'stretch', eq: '自重', lv: '入门', uni: true, log: 'sec', main: ['forearms'], aux: [] },
+  { id: 'forearm-extensor-stretch', n: '前臂伸肌拉伸', en: 'Wrist Extensor Stretch', group: 'stretch', eq: '自重', lv: '入门', uni: true, log: 'sec', main: ['forearms'], aux: [] },
+  { id: 'doorway-chest-stretch', n: '门框胸大肌拉伸', en: 'Doorway Chest Stretch', group: 'stretch', eq: '自重', lv: '入门', log: 'sec', main: ['chest'], aux: ['delt-front'] },
+  { id: 'lat-stretch', n: '扶杆背阔肌拉伸', en: 'Standing Lat Stretch', group: 'stretch', eq: '自重', lv: '入门', log: 'sec', main: ['lats'], aux: ['triceps', 'delt-rear'] },
+  { id: 'cross-body-shoulder-stretch', n: '交叉臂肩后束拉伸', en: 'Cross-body Shoulder Stretch', group: 'stretch', eq: '自重', lv: '入门', uni: true, log: 'sec', main: ['delt-rear'], aux: ['upperback'] },
+  { id: 'overhead-triceps-stretch', n: '过头肱三头肌拉伸', en: 'Overhead Triceps Stretch', group: 'stretch', eq: '自重', lv: '入门', uni: true, log: 'sec', main: ['triceps'], aux: ['lats'] },
+  { id: 'childs-pose', n: '婴儿式', en: "Child's Pose", group: 'stretch', eq: '自重', lv: '入门', log: 'sec', main: ['lats', 'lowerback'], aux: ['glutes', 'delt-rear'] },
+  { id: 'kneeling-hip-flexor-stretch', n: '跪姿髋屈肌拉伸', en: 'Kneeling Hip Flexor Stretch', group: 'stretch', eq: '自重', lv: '入门', uni: true, log: 'sec', main: ['hip-flexors'], aux: ['quads'] },
+  { id: 'frog-stretch', n: '青蛙式', en: 'Frog Stretch', group: 'stretch', eq: '自重', lv: '入门', log: 'sec', main: ['adductors'], aux: ['glutes'] },
+  { id: 'figure-four-stretch', n: '仰卧 4 字拉伸', en: 'Supine Figure-four Stretch', group: 'stretch', eq: '自重', lv: '入门', uni: true, log: 'sec', main: ['glutes', 'abductors'], aux: [] },
+  { id: 'hamstring-stretch', n: '坐姿腘绳肌拉伸', en: 'Seated Hamstring Stretch', group: 'stretch', eq: '自重', lv: '入门', uni: true, log: 'sec', main: ['hamstrings'], aux: ['calves', 'lowerback'] },
+  { id: 'calf-stretch', n: '扶墙小腿拉伸', en: 'Wall Calf Stretch', group: 'stretch', eq: '自重', lv: '入门', uni: true, log: 'sec', main: ['calves'], aux: [] },
 ];
 export const BY_ID = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));

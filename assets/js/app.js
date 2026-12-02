@@ -103,6 +103,7 @@ function exercise(id, wid) {
     <div class="info">
       <div class="facts"><div><small>推荐</small><b class="gold">${esc(c.sets || '—')}</b></div><div><small>器械</small><b>${e.eq}</b></div><div><small>难度</small><b>${e.lv}</b></div></div>
       <div class="blk"><h2>目标肌群</h2>${mus}</div>
+      ${c.why ? `<div class="blk"><h2>攀岩为什么要做</h2><p class="muted">${esc(c.why)}</p></div>` : ''}
       ${c.start ? `<div class="blk"><h2>起始姿势</h2><p class="muted">${esc(c.start)}</p></div>` : ''}
       ${c.steps ? `<div class="blk"><h2>动作过程</h2><ol class="steps">${c.steps.map(([a, b]) => `<li><span><b>${esc(a)}</b><span class="muted">${esc(b)}</span></span></li>`).join('')}</ol></div>` : ''}
       ${c.tips?.length ? `<div class="blk"><h2>教练要点</h2><ul class="tips">${c.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
@@ -128,7 +129,7 @@ function notFound() { app.innerHTML = `<div class="page"><div class="empty">没�
 
 /* ---------- 路由 ---------- */
 const NAV = { library: 'library', exercise: 'library', learn: 'learn', records: 'records' };
-const TITLES = { '': '练对 · 先练对，再练重', library: '动作库 · 练对', learn: '入门知识 · 练对', records: '训练记录 · 练对', go: '训练中 · 练对' };
+const TITLES = { climbing: '攀岩前后 · 练对', '': '练对 · 先练对，再练重', library: '动作库 · 练对', learn: '入门知识 · 练对', records: '训练记录 · 练对', go: '训练中 · 练对' };
 function route() {
   if (unmount) { unmount(); unmount = null; }
   leaveTrain();

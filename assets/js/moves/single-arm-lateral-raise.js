@@ -4,6 +4,7 @@ import { V, deg, box, rod, mesh, M, dumbbell, setAlong, floorMat, lerp } from '.
 const T = window.THREE;
 
 export default {
+  colorSide: 1, // 演示的是左侧，只给左侧着色
   view: { yaw: 0.35, pitch: 0.14, radius: 3.5, target: [-0.05, 0.98, 0.05] },
   views: { side: [Math.PI / 2, 0.1], front: [0.1, 0.12], rear: [Math.PI - 0.4, 0.14] },
   phases: ['准备', '侧平举', '顶峰', '慢慢下放'],

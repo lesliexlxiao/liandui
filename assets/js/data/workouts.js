@@ -25,6 +25,13 @@ export const WORKOUTS = [
   { id: 'core', venue: 'any', kind: 'split', name: '核心 · 入门', intro: '先做稳定类（平板），再做卷曲类。动作慢、呼吸稳，比次数多更重要。',
     items: [['plank', '3 组 × 30–60 秒', '身体一条直线'], ['crunch', '3 组 × 15–20 次', '只卷上背'], ['lying-leg-raise', '3 组 × 10–15 次', '下背贴地'], ['ab-wheel', '3 组 × 6–10 次', '进阶，推到能控制的距离'], ['hanging-knee-raise', '2 组 × 8–12 次', '进阶，下杠踩箱子']] },
 ];
+// 攀岩专区（kind: climb）：只在 #/climbing 出现，不进首页的推荐列表
+WORKOUTS.push(
+  { id: 'climb-warmup', venue: 'any', kind: 'climb', name: '攀岩前热身', intro: '上墙前 5 分钟：先快走或开合跳 1–2 分钟让身体热起来，再做下面 4 个动作，最后在最简单的线路上爬 2–3 条。攀岩前不做长时间静态拉伸。',
+    items: [['arm-circles', '1 组 × 20 次', '向前、向后各 10 圈'], ['scapular-pull-up', '2 组 × 8 次', '手臂伸直，只动肩胛'], ['wrist-finger-warmup', '1 组 × 20 次', '手腕绕环、握拳张开'], ['worlds-greatest-stretch', '每侧 1 组 × 5 次', '打开髋和胸椎']] },
+  { id: 'climb-cooldown', venue: 'any', kind: 'climb', name: '攀岩后拉伸', intro: '爬完、心率降下来以后做，约 5 分钟。每个动作有明显拉伸感但不疼，保持 30 秒左右，均匀呼吸，不要弹震。',
+    items: [['forearm-flexor-stretch', '每侧 1 组 × 30 秒', '手指往回扳'], ['forearm-extensor-stretch', '每侧 1 组 × 30 秒', '手背往回压'], ['doorway-chest-stretch', '1 组 × 30 秒', '打开胸前侧'], ['childs-pose', '1 组 × 45 秒', '背阔肌和下背'], ['frog-stretch', '1 组 × 45 秒', '大腿内侧']] },
+);
 export const RULES = [
   ['留 1–3 次余力', '每组做到再做 1–3 次就做不动为止，不必每组都练到力竭。'],
   ['满了再加重', '所有组都做满上限次数，下次加最小一档重量，次数回到下限重新往上加。'],

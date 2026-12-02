@@ -205,7 +205,8 @@ function smoothChest(P) {
 }
 
 const ORANGE = new T.Color(0xed7945), SKIN = new T.Color(0xd8d9da), CLOTH_MUS = new T.Color(0xb4532a);
-export function createFigure(scene, data, { main = [], aux = [] } = {}) {
+// side：只给一侧着色（1 = 人的左侧 +X，-1 = 右侧），单侧拉伸用；不传就两侧都着色
+export function createFigure(scene, data, { main = [], aux = [], side = 0 } = {}) {
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.BufferAttribute(data.position, 3)); g.setAttribute('skinIndex', new T.Uint8BufferAttribute(data.skinIndex, 4));
   g.setAttribute('skinWeight', new T.BufferAttribute(data.skinWeight, 4)); g.setIndex(new T.BufferAttribute(data.index, 1));
@@ -214,6 +215,7 @@ export function createFigure(scene, data, { main = [], aux = [] } = {}) {
   for (let i = 0; i < P.length; i += 3) {
     const x = P[i], y = P[i + 1], z = P[i + 2], ax = Math.abs(x);
     let h = 0; for (const k of main) h = Math.max(h, MUSCLES[k]?.(x, y, z, ax) || 0); for (const k of aux) h = Math.max(h, (MUSCLES[k]?.(x, y, z, ax) || 0) * 0.45);
+    if (side) h *= smooth(-0.015, 0.015, x * side);
     c.copy(SKIN).lerp(ORANGE, h); colors[i] = c.r; colors[i + 1] = c.g; colors[i + 2] = c.b;
   }
   g.setAttribute('color', new T.BufferAttribute(colors, 3)); g.computeVertexNormals();

@@ -10,6 +10,7 @@ const NECK_SIDE = deg(10);    // 头向下侧（右侧）略偏，枕在右上�
 const PHI0 = deg(140), PHI1 = deg(8); // 前臂与“竖直向上”的夹角：起始（朝前下方） → 终点（接近竖直）
 
 export default {
+  colorSide: 1, // 演示的是左侧，只给左侧着色
   view: { yaw: -1.0, pitch: 0.78, radius: 2.4, target: [0.08, 0.22, 0.15] },
   views: { side: [Math.PI - 0.3, 0.6], front: [1.25, 0.32], rear: [-Math.PI / 2, 0.3] },
   phases: ['准备', '向上外旋', '顶端', '慢慢转回'],

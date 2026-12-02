@@ -21,7 +21,7 @@ function closeSheet() { sheet.hidden = true; sheetIn.innerHTML = ''; }
 /* ---------- 动作 ---------- */
 const exOf = (id) => BY_ID[id] || S.custom.find((c) => c.id === id) || { id, n: id, group: 'other', custom: true };
 // 记录方式：w 重量×次数，assist 辅助重量×次数，bw 只记次数，sec 记秒数
-const kind = (id) => (id === 'plank' ? 'sec' : id === 'assisted-pull-up' ? 'assist' : BY_ID[id]?.eq === '自重' ? 'bw' : 'w');
+const kind = (id) => (id === 'plank' || BY_ID[id]?.log === 'sec' ? 'sec' : id === 'assisted-pull-up' ? 'assist' : ['自重', '弹力带'].includes(BY_ID[id]?.eq) ? 'bw' : 'w');
 const wStep = (id) => (/哑铃/.test(exOf(id).eq + exOf(id).n) ? 1 : 2.5);
 const altsOf = (item) => item.alts || ALTS[item.ex] || [];
 const isUni = (id) => !!BY_ID[id]?.uni; // 单侧动作：每组左右各记一次
@@ -31,7 +31,7 @@ const KEY = 'liandui.v1';
 const it = (ex, sets, reps, weight, rest, note = '') => ({ ex, sets, reps, weight, rest, note });
 const TPL = WORKOUTS.map((w) => ({
   id: 'tpl-' + w.id, tpl: true, name: w.name, intro: w.intro, venue: w.venue, kind: w.kind,
-  items: w.items.map(([ex, s, tip]) => { const m = s.match(/(\d+)\s*组\s*×\s*([\d–-]+)\s*(次|秒)/) || []; return it(ex, +m[1] || 3, m[2] || '10', null, ['smith-bench-press', 'lat-pulldown', 'smith-shoulder-press', 'seated-cable-row'].includes(ex) ? 120 : 75, tip); }),
+  items: w.items.map(([ex, s, tip]) => { const m = s.match(/(\d+)\s*组\s*×\s*([\d–-]+)\s*(次|秒)/) || []; return it(ex, +m[1] || 3, m[2] || '10', null, w.kind === 'climb' ? 15 : ['smith-bench-press', 'lat-pulldown', 'smith-shoulder-press', 'seated-cable-row'].includes(ex) ? 120 : 75, tip); }),
 }));
 const empty = () => ({ packs: [], custom: [], sessions: [], current: null, prefs: { venue: 'gym' } });
 const DAY = 86400000;
@@ -46,7 +46,9 @@ const save = () => {
 };
 const packById = (id) => S.packs.find((p) => p.id === id) || TPL.find((p) => p.id === id);
 const lastOf = (ex) => { for (let i = S.sessions.length - 1; i >= 0; i--) { const x = S.sessions[i].items.find((y) => y.ex === ex && y.sets.length); if (x) return { ...x, date: S.sessions[i].date }; } return null; };
-const estMin = (p) => Math.max(5, Math.round(p.items.reduce((t, x) => t + x.sets * (isUni(x.ex) ? 2 : 1) * (45 + (x.rest || 60)), 0) / 300) * 5);
+// 预计用时：每组做的时间（保持类按秒数，自重 30 秒，负重 40 秒）+ 组间休息
+const workSec = (x) => (kind(x.ex) === 'sec' ? parseInt(x.reps) || 30 : kind(x.ex) === 'bw' ? 30 : 40);
+const estMin = (p) => Math.max(5, Math.round(p.items.reduce((t, x) => t + x.sets * (isUni(x.ex) ? 2 : 1) * (workSec(x) + (x.rest || 60)), 0) / 300) * 5);
 const md = (iso) => iso.slice(5).replace('-', '/');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const restText = (s) => (s >= 60 ? (s % 60 ? `${Math.floor(s / 60)} 分 ${s % 60} 秒` : `${s / 60} 分钟`) : `${s} 秒`);
@@ -61,7 +63,7 @@ const packCard = (p) => { const l = S.sessions.filter((s) => s.pack === p.id).at
     <div class="x-exs">${p.items.map((x) => esc(exOf(x.ex).n)).join(' · ') || '还没有动作'}</div></a>`; };
 const venueChips = () => `<div class="x-chips">${[['gym', '健身房'], ['home', '家里哑铃'], ['bw', '自重']].map(([k, n]) => `<button class="x-chip${S.prefs.venue === k ? ' on' : ''}" data-act="venue" data-v="${k}">${n}</button>`).join('')}</div>`;
 // 推荐计划包：按场地筛选，全身的排在前面
-const tplsOf = (v, kind) => TPL.filter((t) => (t.venue === v || t.venue === 'any') && (!kind || t.kind === kind));
+const tplsOf = (v, kind) => TPL.filter((t) => (t.venue === v || t.venue === 'any') && (kind ? t.kind === kind : t.kind !== 'climb'));
 const tplList = (kind) => `<div class="x-cards">${tplsOf(S.prefs.venue, kind).map(packCard).join('')}</div>`;
 const daysAgo = (t) => Math.floor((Date.now() - t) / DAY);
 const inWeChat = /MicroMessenger/i.test(navigator.userAgent);
@@ -93,7 +95,24 @@ function home() {
     <div class="x-row" style="margin-top:12px"><a class="x-btn" href="#/pack/${sug.id}">看动作</a><button class="x-btn pri" data-act="start" data-id="${sug.id}">开始训练</button></div></div>` : ''}
   ${S.packs.length ? `<section class="x-sec"><div class="x-sec-h"><h2>我的计划包</h2><span class="x-acts"><a class="x-link" href="#/import">导入</a><button class="x-link" data-act="new-pack">＋ 新建</button></span></div>
     <div class="x-cards">${S.packs.map(packCard).join('')}</div></section>` : c ? '' : starters()}
-  <section class="x-sec"><div class="x-sec-h"><h2>推荐计划包</h2></div>${venueChips()}${tplList()}</section>`;
+  <section class="x-sec"><div class="x-sec-h"><h2>推荐计划包</h2></div>${venueChips()}${tplList()}</section>
+  <section class="x-sec"><div class="x-sec-h"><h2>专项</h2></div>
+    <a class="x-card x-pick" href="#/climbing"><span><b>攀岩前后</b><span class="x-exs">攀岩前动态热身、攀岩后静态拉伸，可以直接跟练</span></span><span class="arr">›</span></a></section>`;
+}
+// 攀岩专区：攀岩前动态热身、攀岩后静态拉伸
+function climbingPage() {
+  const sec = (id, title, sub) => { const t = TPL.find((x) => x.id === 'tpl-' + id);
+    return `<section class="x-sec"><div class="x-today"><small>${sub}</small><b>${title}</b><small>${t.items.length} 个动作 · 约 ${estMin(t)} 分钟</small>
+      <div class="x-row" style="margin-top:12px"><a class="x-btn" href="#/pack/${t.id}">看动作</a><button class="x-btn pri" data-act="start" data-id="${t.id}">开始跟练</button></div></div>
+      <ol class="x-list">${t.items.map((x, i) => `<li><span class="no mono">${i + 1}</span><span><a href="#/exercise/${x.ex}"><b>${esc(exOf(x.ex).n)}</b></a><small>${esc(CONTENT[x.ex]?.why || x.note || '')}</small></span><span class="tg mono">${planText(x)}</span></li>`).join('')}</ol></section>`; };
+  return `<a class="x-back" href="#/">‹ 返回</a><div class="x-h1"><h1>攀岩前后</h1></div>
+  <p class="x-muted">上墙前做动态热身，爬完做静态拉伸，两件事别弄反：攀岩前长时间静态拉伸会暂时降低力量和抓握。</p>
+  ${sec('climb-warmup', '攀岩前热身', '上墙前 5 分钟')}
+  <div class="x-box" style="margin-top:12px"><b>热身做完别直接上难线</b><p class="x-muted">先在最简单的线路上爬 2–3 条，再逐步加难度，让手指和前臂慢慢进入状态。</p></div>
+  ${sec('climb-cooldown', '攀岩后拉伸', '爬完、心率降下来以后')}
+  <section class="x-sec"><div class="x-sec-h"><h2>想多做一点</h2></div>
+    <p class="x-muted">时间充裕，或者哪里特别紧，可以从动作库里挑几个加进自己的计划包。</p>
+    <div class="x-row" style="margin-top:10px"><a class="x-btn" href="#/library/warmup">更多动态热身</a><a class="x-btn" href="#/library/stretch">更多静态拉伸</a></div></section>`;
 }
 // 新手选计划：先问场地和频率，再给推荐
 function pickPage() {
@@ -262,19 +281,28 @@ function renderSets() {
   const c = S.current, item = c.items[c.idx], k = kind(item.ex);
   const stp = (f, v, u) => `<span class="x-stp"><button data-act="dec" data-f="${f}" aria-label="减少">−</button><input data-f="${f}" inputmode="decimal" value="${v}" onfocus="this.select()" aria-label="${u}"><button data-act="inc" data-f="${f}" aria-label="增加">+</button><small>${u}</small></span>`;
   const no = (s, i) => (s.side ? `${(i >> 1) + 1}<small>${s.side === 'L' ? '左' : '右'}</small>` : i + 1);
-  document.getElementById('sets').innerHTML = item.sets.map((s, i) => `<div class="x-srow${s.done ? ' done' : ''}${k === 'bw' || k === 'sec' ? ' one' : ''}${s.side ? ' uni' : ''}" data-i="${i}"><span class="sn mono">${no(s, i)}</span>
+  document.getElementById('sets').innerHTML = item.sets.map((s, i) => `<div class="x-srow${s.done ? ' done' : ''}${k === 'bw' || k === 'sec' ? ' one' : ''}${k === 'sec' ? ' sec' : ''}${s.side ? ' uni' : ''}" data-i="${i}"><span class="sn mono">${no(s, i)}</span>
     ${k === 'w' || k === 'assist' ? stp('w', s.w, k === 'assist' ? '辅助kg' : 'kg') : ''}${k === 'sec' ? stp('sec', s.sec, '秒') : stp('r', s.r, '次')}
-    <button class="x-ok" data-act="done" aria-label="完成第 ${i + 1} 组">✓</button></div>`).join('');
+    ${k === 'sec' ? `<button class="x-ok x-hold${c.holdIdx === i && c.holdEnd ? ' on' : ''}" data-act="hold" aria-label="开始计时第 ${i + 1} 组"${s.done ? ' disabled' : ''}>▶</button>` : ''}<button class="x-ok" data-act="done" aria-label="完成第 ${i + 1} 组">✓</button></div>`).join('');
 }
 function renderBar() {
   const c = S.current, bar = document.getElementById('bar'); if (!bar) return;
   const last = c.idx === c.items.length - 1, allDone = c.items[c.idx].sets.every((s) => s.done), nx = !last && exOf(c.items[c.idx + 1].ex).n;
+  if (c.holdEnd) { bar.innerHTML = `<div class="x-rest-p" id="rest-p"></div><div class="x-rest"><span class="tm" id="rest-t"></span><button class="x-btn sm" data-act="hold-cancel">取消</button><button class="x-btn sm pri" data-act="hold-done">提前完成</button></div>`; return tick(); }
   if (c.restEnd) { bar.innerHTML = `<div class="x-rest-p" id="rest-p"></div><div class="x-rest"><span class="tm" id="rest-t"></span><button class="x-btn sm" data-act="rest+">+30 秒</button><button class="x-btn sm pri" data-act="${allDone ? 'next' : 'rest-skip'}">${allDone ? '直接开始' : '跳过'}</button></div>`; return tick(); }
   bar.innerHTML = `<button class="x-btn" data-act="prev"${c.idx ? '' : ' disabled'} style="flex:.45" aria-label="上一个动作">‹</button>${last ? '<button class="x-btn pri" data-act="finish">完成训练</button>' : `<button class="x-btn${allDone ? ' pri' : ''} x-next" data-act="next"><small>下一个</small>${esc(nx)} ›</button>`}`;
 }
 function tick() {
   const c = S.current; if (!c) return clearInterval(timer);
   const el = document.getElementById('elapsed'); if (el) { const m = Math.floor((Date.now() - c.start) / 1000); el.textContent = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; }
+  if (c.holdEnd) {
+    const hl = Math.ceil((c.holdEnd - Date.now()) / 1000), s = c.items[c.idx].sets[c.holdIdx];
+    if (hl <= 0) { beep(); navigator.vibrate?.(300); return completeSet(c.holdIdx, true); }
+    const t = document.getElementById('rest-t'), p = document.getElementById('rest-p');
+    if (t) t.innerHTML = `${Math.floor(hl / 60)}:${String(hl % 60).padStart(2, '0')}<small>保持${s?.side ? (s.side === 'L' ? ' · 左侧' : ' · 右侧') : ''}，均匀呼吸</small>`;
+    if (p) p.style.width = `${(1 - hl / c.holdLen) * 100}%`;
+    return;
+  }
   if (!c.restEnd) return;
   const left = Math.ceil((c.restEnd - Date.now()) / 1000);
   if (left <= 0) { c.restEnd = null; save(); beep(); navigator.vibrate?.([200, 100, 200]); toast(c.items[c.idx].sets.every((s) => s.done) ? '休息结束，开始下一个动作' : '休息结束，开始下一组'); return renderBar(); }
@@ -284,7 +312,16 @@ function tick() {
   if (p) p.style.width = `${(1 - left / c.restLen) * 100}%`;
 }
 function beep() { try { if (!actx) return; const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + .5); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + .5); } catch {} }
-function moveTo(i) { const c = S.current; c.idx = Math.max(0, Math.min(c.items.length - 1, i)); c.restEnd = null; save(); render('go'); scrollTo(0, 0); }
+function completeSet(i, done) {
+  const c = S.current, item = c.items[c.idx], s = item.sets[i]; if (!s) return;
+  s.done = done; c.holdEnd = null;
+  const more = item.sets.some((x) => !x.done) || c.idx < c.items.length - 1;
+  const switchSide = s.side === 'L' && item.sets[i + 1] && !item.sets[i + 1].done;
+  if (s.done && more && !switchSide) { c.restLen = item.plan.rest || 60; c.restEnd = Date.now() + c.restLen * 1000; } else if (!s.done) c.restEnd = null;
+  if (switchSide && s.done) toast('换右侧，不用休息');
+  save(); renderSets(); renderBar(); if (s.done && !item.sets.some((x) => !x.done)) toast(c.idx < c.items.length - 1 ? '这个动作做完了' : '最后一个动作做完了');
+}
+function moveTo(i) { const c = S.current; c.idx = Math.max(0, Math.min(c.items.length - 1, i)); c.restEnd = null; c.holdEnd = null; save(); render('go'); scrollTo(0, 0); }
 function leaveGo() { unmount?.(); unmount = null; clearInterval(timer); }
 
 function finish(keep) {
@@ -438,12 +475,11 @@ document.addEventListener('click', (ev) => {
     // 跟练
     case 'inc': case 'dec': { const item = c.items[c.idx], s = item.sets[+row.dataset.i], f = b.dataset.f, step = f === 'w' ? wStep(item.ex) : f === 'sec' ? 5 : 1;
       s[f] = Math.max(0, Math.round(((s[f] || 0) + (act === 'inc' ? step : -step)) * 10) / 10); save(); row.querySelector(`input[data-f=${f}]`).value = s[f]; return; }
-    case 'done': { const item = c.items[c.idx], s = item.sets[+row.dataset.i]; s.done = !s.done;
-      const more = item.sets.some((x) => !x.done) || c.idx < c.items.length - 1;
-      const switchSide = s.side === 'L' && item.sets[+row.dataset.i + 1] && !item.sets[+row.dataset.i + 1].done;
-      if (s.done && more && !switchSide) { c.restLen = item.plan.rest || 60; c.restEnd = Date.now() + c.restLen * 1000; } else if (!s.done) c.restEnd = null;
-      if (switchSide && s.done) toast('换右侧，不用休息');
-      save(); renderSets(); renderBar(); if (s.done && !item.sets.some((x) => !x.done)) toast(c.idx < c.items.length - 1 ? '这个动作做完了' : '最后一个动作做完了'); return; }
+    case 'done': return completeSet(+row.dataset.i, !c.items[c.idx].sets[+row.dataset.i].done);
+    case 'hold': { const s = c.items[c.idx].sets[+row.dataset.i]; if (s.done) return;
+      c.holdIdx = +row.dataset.i; c.holdLen = Math.max(5, s.sec || 30); c.holdEnd = Date.now() + c.holdLen * 1000; c.restEnd = null; save(); renderSets(); return renderBar(); }
+    case 'hold-done': return completeSet(c.holdIdx, true);
+    case 'hold-cancel': c.holdEnd = null; save(); renderSets(); return renderBar();
     case 'add-set': { const item = c.items[c.idx], l = item.sets.at(-1) || { w: 0, r: 10, sec: 30 };
       if (isUni(item.ex)) item.sets.push({ ...l, done: false, side: 'L' }, { ...l, done: false, side: 'R' }); else item.sets.push({ ...l, done: false });
       save(); return renderSets(); }
@@ -483,7 +519,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && lo
 // 页面 → [生成 HTML, 绑定事件, 显示模式]。focus：隐藏顶部和底部导航；sub：只隐藏底部导航
 const PAGES = {
   '': [home, null, ''], pick: [pickPage, null, 'sub'], pack: [packPage, null, 'sub'], edit: [editPage, (id) => bindEdit(S.packs.find((x) => x.id === id)), 'sub'],
-  add: [addPage, bindAdd, 'sub'], import: [importPage, null, 'sub'], go: [goPage, bindGo, 'focus'], done: [donePage, null, ''], records: [recordsPage, bindRecords, ''],
+  add: [addPage, bindAdd, 'sub'], import: [importPage, null, 'sub'], climbing: [climbingPage, null, 'sub'], go: [goPage, bindGo, 'focus'], done: [donePage, null, ''], records: [recordsPage, bindRecords, ''],
 };
 export const TRAIN_ROUTES = new Set(Object.keys(PAGES));
 export function render(top, id) {

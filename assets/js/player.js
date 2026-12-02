@@ -13,7 +13,7 @@ export async function mountPlayer(el, ex, narration) {
     const mod = (await import(`./moves/${ex.id}.js`)).default;
     stage = E.createStage(stageEl, mod.view);
     const data = await E.loadBodyData(ROOT + 'assets/models/female.json');
-    const fig = E.createFigure(stage.scene, data, { main: ex.main, aux: ex.aux });
+    const fig = E.createFigure(stage.scene, data, { main: ex.main, aux: ex.aux, side: mod.colorSide });
     const update = mod.build({ scene: stage.scene, fig, E });
     update(0);
     var ctx = { mod, update };
@@ -25,6 +25,8 @@ export async function mountPlayer(el, ex, narration) {
   if (matchMedia('(pointer: coarse)').matches) { const h = el.querySelector('.hint'); if (h) h.textContent = '左右拖动旋转 · 双指缩放'; }
   const { mod, update } = ctx;
   const phases = mod.phases || ['准备', '发力', '顶峰', '还原'];
+  // 节奏：动作文件可以自定义循环时长和 a 随时间的变化（例如绕环要匀速、慢一些）
+  const CYC = mod.cycle || E.CYCLE, act = mod.timing?.activation || E.activation, pIdx = mod.timing?.phaseIndex || E.phaseIndex;
 
   // 视角
   el.querySelectorAll('[data-view]').forEach((b) => {
@@ -38,10 +40,10 @@ export async function mountPlayer(el, ex, narration) {
 
   // 循环播放
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let playing = !reduce, clock = reduce ? E.CYCLE * 0.4 : 0, label = '';
+  let playing = !reduce, clock = reduce ? CYC * 0.4 : 0, label = '';
   const syncPlay = () => { playBtn.textContent = playing ? '暂停' : '播放'; playBtn.setAttribute('aria-pressed', String(!playing)); };
   syncPlay();
-  scrub.addEventListener('input', () => { if (narr) { audio.currentTime = Math.min((scrub.value / 1000) * meta.duration, meta.duration - 0.05); return; } playing = false; syncPlay(); clock = (scrub.value / 1000) * E.CYCLE; });
+  scrub.addEventListener('input', () => { if (narr) { audio.currentTime = Math.min((scrub.value / 1000) * meta.duration, meta.duration - 0.05); return; } playing = false; syncPlay(); clock = (scrub.value / 1000) * CYC; });
 
   // 语音讲解
   const audio = new Audio(); audio.preload = 'none';
@@ -73,7 +75,7 @@ export async function mountPlayer(el, ex, narration) {
     const G = meta.segments; let i = G.findIndex((g) => tm < g.end + 0.35); if (i < 0) i = G.length - 1;
     const g = G[i], k = E.clamp((tm - g.start) / (g.end - g.start), 0, 1), mode = narration[i]?.mode || 'loop';
     if (i !== seg) { capEl.textContent = narration[i]?.text || ''; seg = i; }
-    if (mode === 'loop') { const t = (k * 0.999) % 1; return { a: E.activation(t), opt: {}, label: phases[E.phaseIndex(t)] }; }
+    if (mode === 'loop') { const t = (k * 0.999) % 1; return { a: act(t), opt: {}, label: phases[pIdx(t)] }; }
     return { a: MODE_A[mode](k), opt: mode === 'scap' ? { scap: Math.min(1, k * 1.4) } : mode === 'prep' ? { scap: 0 } : {}, label: mode === 'scap' ? '沉肩' : MODE_L[mode] === -2 ? '底部停住' : phases[MODE_L[mode]] };
   }
 
@@ -83,7 +85,7 @@ export async function mountPlayer(el, ex, narration) {
     const dt = Math.min(now - last, 100); last = now;
     let a, opt = {}, lb;
     if (narr && meta) { const s = narrState(audio.currentTime); a = s.a; opt = s.opt; lb = s.label; scrub.value = Math.round((audio.currentTime / meta.duration) * 1000); }
-    else { if (playing) { clock = (clock + dt * speed) % E.CYCLE; scrub.value = Math.round((clock / E.CYCLE) * 1000); } const t = clock / E.CYCLE; a = E.activation(t); lb = phases[E.phaseIndex(t)]; }
+    else { if (playing) { clock = (clock + dt * speed) % CYC; scrub.value = Math.round((clock / CYC) * 1000); } const t = clock / CYC; a = act(t); lb = phases[pIdx(t)]; }
     update(a, opt);
     if (lb !== label) { phEl.textContent = lb; label = lb; }
     stage.render();

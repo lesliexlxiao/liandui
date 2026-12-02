@@ -360,3 +360,9 @@ body[data-mode=focus] main{padding-top:0}
 .x-ed.dragging{position:relative;z-index:5;border-color:var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.5);transition:none}
 .x-eds .x-ed{transition:transform .15s}
 ul.tips{margin:0;padding-left:1.2em;display:grid;gap:6px}
+
+.x-srow.sec{grid-template-columns:22px minmax(0,1fr) 52px 52px}
+.x-srow.sec.uni{grid-template-columns:34px minmax(0,1fr) 52px 52px}
+.x-hold{font-size:16px;color:var(--gold)}
+.x-hold.on{background:var(--gold);color:#141416;border-color:var(--gold)}
+.x-hold[disabled]{opacity:.3}

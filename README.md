@@ -18,13 +18,13 @@ python3 -m http.server 8765
 
 | 路径 | 内容 |
 |---|---|
-| `index.html` | 入口，hash 路由：`#/`（训练首页）、`#/pack/<id>`、`#/go`（跟练）、`#/records`、`#/library`、`#/exercise/<id>`、`#/learn/<文章>` |
+| `index.html` | 入口，hash 路由：`#/`（训练首页）、`#/climbing`（攀岩前后）、`#/pack/<id>`、`#/go`（跟练）、`#/records`、`#/library`、`#/exercise/<id>`、`#/learn/<文章>` |
 | `assets/js/train.js` | 训练：计划包、跟练记组、组间休息、替代动作、导入、记录和备份 |
 | `assets/js/app.js` | 页面与路由 |
 | `assets/js/engine.js` | 3D 引擎：MakeHuman 女性人体、骨骼控制、IK、器械零件、肌肉着色 |
 | `assets/js/player.js` | 详情页播放器：循环动画、视角、语音讲解同步 |
 | `assets/js/moves/<id>.js` | 每个动作的器械与姿势（写法见 `dev/MOVES_GUIDE.md`） |
-| `assets/js/data/` | 动作基础信息 `meta.js`（47 个动作，`uni` 表示单侧动作）、讲解内容与语音文稿 `content.js`（含教练要点 `tips`）、推荐计划包 `workouts.js`（按场地分）、替代动作 `alts.js`、文章 |
+| `assets/js/data/` | 动作基础信息 `meta.js`（67 个动作，含攀岩前热身、攀岩后拉伸；`uni` 表示单侧动作）、讲解内容与语音文稿 `content.js`（含教练要点 `tips`）、推荐计划包 `workouts.js`（按场地分）、替代动作 `alts.js`、文章 |
 | `sw.js`、`manifest.webmanifest` | 离线缓存（只在线上启用，本地加 `?sw=1` 才启用）和添加到主屏幕 |
 | `tools/log_to_backup.py` | 把旧的训练记录 JSON 转成备份文件，在“记录 → 导入备份”导入 |
 | `assets/models/female.json` | 人体模型（由 `tools/build_female.py` 从 MakeHuman 数据生成） |
