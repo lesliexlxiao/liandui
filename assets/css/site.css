@@ -366,3 +366,46 @@ ul.tips{margin:0;padding-left:1.2em;display:grid;gap:6px}
 .x-hold{font-size:16px;color:var(--gold)}
 .x-hold.on{background:var(--gold);color:#141416;border-color:var(--gold)}
 .x-hold[disabled]{opacity:.3}
+
+/* 攀岩技术系列：要点卡片、示意图、练习、术语 */
+.article h3{font-size:16px;margin-top:6px}
+.kp{background:var(--card);border:1px solid #5a4520;border-left:3px solid var(--gold);border-radius:12px;padding:14px 16px}
+.kp h2{margin:0 0 8px;font-size:16px;color:var(--gold)}
+.kp ol{gap:8px}
+.drills{display:grid;gap:8px}
+.drills div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.drills p{color:var(--muted);font-size:14px;margin-top:2px}
+dl.terms{margin:0;display:grid;gap:6px}
+dl.terms div{display:grid;grid-template-columns:8em minmax(0,1fr);gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+dl.terms dt{font-weight:700}
+dl.terms dt small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+dl.terms dd{margin:0;color:var(--muted)}
+
+/* 攀岩技术：重点高亮、口诀、习惯卡片、对比插图 */
+.hl{color:var(--gold);font-weight:700}
+.mantra{font-size:17px;font-weight:900;color:var(--gold);border-left:3px solid var(--gold);padding:2px 0 2px 12px}
+.tip{background:rgba(243,178,58,.08);border:1px solid #5a4520;border-radius:10px;padding:10px 14px;font-size:14.5px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trio div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+.trio span{color:var(--muted);font-size:13px}
+@media (max-width:520px){.trio{grid-template-columns:minmax(0,1fr)}}
+.habit{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:12px}
+.habit h3{margin:0;font-size:17px}
+.habit ul{margin:0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pair figure,.tech{margin:0;display:grid;gap:6px;align-content:start}
+.pair img,.tech img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;background:#EEF3F8;display:block}
+.pair figcaption{font-size:13.5px;font-weight:700;line-height:1.45}
+.pair .bad figcaption{color:var(--bad)}
+.pair .good figcaption{color:#58C29A}
+.techs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tech figcaption{font-size:13.5px;color:var(--muted);line-height:1.5}
+.tech figcaption > b:not(.hl){display:block;color:var(--text);font-size:15px}
+.habit > .tech{grid-template-columns:minmax(0,180px) minmax(0,1fr);align-items:center}
+@media (max-width:520px){.habit > .tech{grid-template-columns:minmax(0,1fr)}}
+
+.ill{position:relative}
+.ill .lbl{position:absolute;transform:translate(-50%,-50%);background:rgba(255,255,255,.92);color:var(--lc,#C2410C);border:1.5px solid var(--lc,#F08A3C);border-radius:999px;padding:1px 8px;font-size:12.5px;font-weight:800;white-space:nowrap;line-height:1.5;pointer-events:none}
+@media (max-width:520px){.ill .lbl{font-size:11.5px;padding:0 6px}}
+.ill .lbl.tl{transform:none;border:0;background:transparent;border-radius:0;padding:0;white-space:nowrap;font-weight:700;line-height:1.35;color:var(--lc)}
+.habit > .tech.wide{grid-template-columns:minmax(0,1fr);max-width:560px}

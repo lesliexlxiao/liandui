@@ -110,6 +110,8 @@ function climbingPage() {
   ${sec('climb-warmup', '攀岩前热身', '上墙前 5 分钟')}
   <div class="x-box" style="margin-top:12px"><b>热身做完别直接上难线</b><p class="x-muted">先在最简单的线路上爬 2–3 条，再逐步加难度，让手指和前臂慢慢进入状态。</p></div>
   ${sec('climb-cooldown', '攀岩后拉伸', '爬完、心率降下来以后')}
+  <section class="x-sec"><div class="x-sec-h"><h2>攀岩技术</h2></div>
+    <a class="x-card x-pick" href="#/learn/climb"><span><b>怎样爬得省力</b><span class="x-exs">把一本攀岩技术书逐章提炼成新手要点：脚多出力、三点支撑、动作别停</span></span><span class="arr">›</span></a></section>
   <section class="x-sec"><div class="x-sec-h"><h2>想多做一点</h2></div>
     <p class="x-muted">时间充裕，或者哪里特别紧，可以从动作库里挑几个加进自己的计划包。</p>
     <div class="x-row" style="margin-top:10px"><a class="x-btn" href="#/library/warmup">更多动态热身</a><a class="x-btn" href="#/library/stretch">更多静态拉伸</a></div></section>`;

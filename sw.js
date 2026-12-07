@@ -28,7 +28,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   const key = req.mode === 'navigate' ? './index.html' : req;
-  const fixed = /\/assets\/(models|audio|icons|vendor)\//.test(url.pathname);
+  const fixed = /\/assets\/(models|audio|icons|vendor|img)\//.test(url.pathname);
   e.respondWith(caches.open(CACHE).then(async (c) => {
     const hit = await c.match(key, { ignoreSearch: true });
     const net = fetch(req).then((r) => { if (r.ok && r.status === 200) c.put(key, r.clone()); return r; });

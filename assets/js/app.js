@@ -3,6 +3,7 @@ import { EXERCISES, BY_ID, MUSCLE_NAMES, GROUPS } from './data/meta.js';
 import { WORKOUTS } from './data/workouts.js';
 import { ALTS } from './data/alts.js';
 import { ARTICLES } from './data/articles.js';
+import { SERIES, CHAPTERS, TERMS } from './data/climb-book.js';
 import { TRAIN_ROUTES, render as renderTrain, leaveTrain } from './train.js';
 import { bodyMap, BACKSIDE } from './bodymap.js';
 import { mountPlayer } from './player.js';
@@ -120,8 +121,44 @@ function exercise(id, wid) {
 }
 
 /* ---------- 知识 ---------- */
+// 已读标记：只存在本机
+const READ_KEY = 'liandui-read';
+const readSet = () => { try { return new Set(JSON.parse(localStorage.getItem(READ_KEY) || '[]')); } catch { return new Set(); } };
+const markRead = (id) => { try { const r = readSet(); r.add(id); localStorage.setItem(READ_KEY, JSON.stringify([...r])); } catch {} };
+const termList = (names) => `<dl class="terms">${names.filter((t) => TERMS[t]).map((t) => `<div><dt>${t}<small>${TERMS[t][0]}</small></dt><dd>${TERMS[t][1]}</dd></div>`).join('')}</dl>`;
+const chRow = (c, read) => `<a class="art" href="#/learn/${c.id}"><b>第 ${c.no} 章 · ${c.title}${read.has(c.id) ? ' <span class="chip">已读</span>' : ''}</b><p>${c.sub}</p><span class="rt mono">${c.min} 分钟</span></a>`;
 function learn(id) {
-  if (!id) { app.innerHTML = `<div class="page"><div class="plan-h"><h1>入门知识</h1><p class="muted">每篇 3 分钟左右，先从第一篇看起。</p></div><div class="arts">${ARTICLES.map(artRow).join('')}</div></div>`; return; }
+  if (!id) {
+    app.innerHTML = `<div class="page"><div class="plan-h"><h1>入门知识</h1><p class="muted">每篇 3 分钟左右，先从第一篇看起。</p></div>
+    <section class="sec"><div class="sec-h"><h2>健身入门</h2></div><div class="arts">${ARTICLES.map(artRow).join('')}</div></section>
+    <section class="sec"><div class="sec-h"><h2>${SERIES.title}</h2><a href="#/learn/${SERIES.id}">全部章节 ›</a></div><p class="muted">${SERIES.intro}</p><div class="arts">${CHAPTERS.map((c) => chRow(c, readSet())).join('')}</div></section></div>`;
+    return;
+  }
+  if (id === SERIES.id) {
+    const read = readSet();
+    app.innerHTML = `<div class="page"><article class="article"><div class="crumb"><a href="#/learn">入门知识</a></div><h1>${SERIES.title}</h1>
+    <p class="lead">${SERIES.intro}</p>
+    <div class="arts">${CHAPTERS.map((c) => chRow(c, read)).join('')}</div>
+    <p class="muted">后续章节陆续更新。</p>
+    <h2>术语表</h2>${termList(Object.keys(TERMS))}
+    <p class="note">本系列提炼自${SERIES.book}，全部用自己的话转述，示意图为本站绘制。</p></article></div>`;
+    return;
+  }
+  const ci = CHAPTERS.findIndex((x) => x.id === id);
+  if (ci >= 0) {
+    const c = CHAPTERS[ci], prev = CHAPTERS[ci - 1], next = CHAPTERS[ci + 1];
+    markRead(c.id);
+    app.innerHTML = `<div class="page"><article class="article"><div class="crumb"><a href="#/learn">入门知识</a> › <a href="#/learn/${SERIES.id}">${SERIES.title}</a></div>
+    <h1>第 ${c.no} 章 · ${c.title}</h1><p class="lead">${c.sub}</p>
+    <div class="kp"><h2>3 分钟看懂</h2><ol>${c.points.map((x) => `<li>${x}</li>`).join('')}</ol></div>
+    ${c.body}
+    <h2>上墙试试</h2><div class="drills">${c.drills.map(([a, b]) => `<div><b>${a}</b><p>${b}</p></div>`).join('')}</div>
+    ${c.related?.length ? `<h2>相关动作</h2><div class="alts">${c.related.filter((x) => BY_ID[x]).map((x) => `<a href="#/exercise/${x}">${BY_ID[x].n} ›</a>`).join('')}</div>` : ''}
+    <h2>本章术语</h2>${termList(c.terms || [])}
+    <p class="note">内容提炼自${SERIES.book}第 ${c.no} 章，用自己的话转述，示意图为本站绘制。想系统学习，推荐阅读原书。</p>
+    <div class="x-row">${prev ? `<a class="btn" href="#/learn/${prev.id}">‹ 第 ${prev.no} 章</a>` : ''}<a class="btn" href="#/learn/${SERIES.id}">全部章节</a>${next ? `<a class="btn" href="#/learn/${next.id}">第 ${next.no} 章 ›</a>` : ''}</div></article></div>`;
+    return;
+  }
   const a = ARTICLES.find((x) => x.id === id); if (!a) return notFound();
   app.innerHTML = `<div class="page"><article class="article"><div class="crumb"><a href="#/learn">入门知识</a></div><h1>${a.title}</h1>${a.body}</article></div>`;
 }
